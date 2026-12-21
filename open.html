@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open in Clickby</title>
+<meta property="og:title" content="Join me on Clickby">
+<meta property="og:description" content="Meet people nearby who like the same things.">
+<link rel="stylesheet" href="style.css"></head>
+<body><main>
+<h1 id="title">Open in Clickby</h1>
+<p id="what" class="muted">Meet people nearby who like the same things.</p>
+<a class="btn" id="open" href="#">Open in Clickby</a>
+<a class="btn alt" id="get" href="#">Get Clickby on Google Play</a>
+<p class="muted">If Clickby isn't installed yet, the first button takes you to Google Play.
+After installing, open the app and it takes you right there.</p>
+<footer><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+</main>
+<script>
+  // Link looks like open.html?t=event&id=abc   (t: event, spot, guild = clan, page or invite)
+  var PKG = "com.ericson.clickby";
+  var q = new URLSearchParams(location.search);
+  var t = q.get("t") || "";
+  var id = q.get("id") || "";
+  var ok = /^(event|spot|guild|page|invite|ref)$/.test(t) && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+  var words = { event: "You're invited to an event", spot: "Meet me at this spot",
+                guild: "Join our clan", invite: "Your friend invited you to Clickby",
+                ref: "Meet people near you who like the same things",
+                page: "Check out this place on Clickby" };
+  if (ok) document.getElementById("title").textContent = words[t];
+  if (t === "invite") document.getElementById("what").textContent =
+      "Join from this link and you both get bonus XP.";
+
+  // The Play Store passes this along after install, so the app can open the same thing.
+  var ref = ok ? "utm_source=link&utm_content=" + encodeURIComponent("clickby_" + t + "_" + id) : "utm_source=link";
+  var play = "https://play.google.com/store/apps/details?id=" + PKG + "&referrer=" + encodeURIComponent(ref);
+  var app = ok
+    ? "intent://open?t=" + t + "&id=" + encodeURIComponent(id) +
+      "#Intent;scheme=clickby;package=" + PKG + ";S.browser_fallback_url=" + encodeURIComponent(play) + ";end"
+    : play;
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  document.getElementById("get").href = play;
+  document.getElementById("open").href = isAndroid ? app : play;
+  // Try once by itself on Android (some in-app browsers need the button tap).
+  if (isAndroid && ok) setTimeout(function () { location.href = app; }, 300);
+</script>
+</body></html>
