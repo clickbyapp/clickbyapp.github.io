@@ -15,19 +15,24 @@ After installing, open the app and it takes you right there.</p>
 <footer><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
 </main>
 <script>
-  // Link looks like open.html?t=event&id=abc   (t: event, spot, guild = clan, page or invite)
+  // Link looks like open.html?t=event&id=abc   (t: event, spot, guild = clan, page, invite, or qr = the code on a shop's poster)
   var PKG = "com.ericson.clickby";
   var q = new URLSearchParams(location.search);
   var t = q.get("t") || "";
   var id = q.get("id") || "";
-  var ok = /^(event|spot|guild|page|invite|ref)$/.test(t) && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+  // This page only ever opens Clickby or its page on Google Play, never another website.
+  var ok = /^(event|spot|guild|page|invite|ref|qr)$/.test(t) && /^[A-Za-z0-9_-]{1,64}$/.test(id) && (t !== "qr" || /^[A-HJ-NP-Z2-9]{12}$/.test(id));
   var words = { event: "You're invited to an event", spot: "Meet me at this spot",
                 guild: "Join our clan", invite: "Your friend invited you to Clickby",
                 ref: "Meet people near you who like the same things",
-                page: "Check out this place on Clickby" };
+                page: "Check out this place on Clickby",
+                qr: "This is a shop's Clickby code" };
   if (ok) document.getElementById("title").textContent = words[t];
   if (t === "invite") document.getElementById("what").textContent =
       "Join from this link and you both get bonus XP.";
+  if (t === "qr") document.getElementById("what").textContent = ok
+      ? "Clickby shows you the shop's name before it opens anything. This page never sends you to another website, and never asks for money or a password."
+      : "This isn't a Clickby code.";
 
   // The Play Store passes this along after install, so the app can open the same thing.
   var ref = ok ? "utm_source=link&utm_content=" + encodeURIComponent("clickby_" + t + "_" + id) : "utm_source=link";
@@ -40,6 +45,7 @@ After installing, open the app and it takes you right there.</p>
   document.getElementById("get").href = play;
   document.getElementById("open").href = isAndroid ? app : play;
   // Try once by itself on Android (some in-app browsers need the button tap).
-  if (isAndroid && ok) setTimeout(function () { location.href = app; }, 300);
+  // A scanned poster waits for the tap.
+  if (isAndroid && ok && t !== "qr") setTimeout(function () { location.href = app; }, 300);
 </script>
 </body></html>
